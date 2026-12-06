@@ -71,6 +71,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       // this only applies to inline sessions, and attempting to set that value
       // for an immersive session will throw an error.
       let inlineSession = null;
+      let immersiveSession = null;
       let fov = document.getElementById('vertFOV');
       let fovLabel = document.getElementById('vertFOVLabel');
       function updateFov() {
@@ -101,7 +102,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       let xrButtonNeu = null;
       let xrImmersiveRefSpace = null;
       let xrInlineRefSpace = null;
-      //Neu 
+      // Neu
       let arStartedNeu = false;
 
       // WebGL scene globals.
@@ -110,7 +111,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       let scene = new Scene();
       let solarSystem = new Gltf2Node({url: 'media/gltf/space/space.gltf'});
       scene.addNode(solarSystem);
-      // Neu 
+      // Neu
       let skybox = new SkyboxNode({url: 'media/textures/milky-way-4k.png'});
       scene.addNode(skybox);
 
@@ -121,7 +122,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         });
         document.querySelector('header').appendChild(xrButton.domElement);
 
-        // Neu 
+        // Neu
         xrButtonNeu = new WebXRButton({
           onRequestSession: onRequestSessionNeu,
           onEndSession: onEndSession,
@@ -136,7 +137,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             xrButton.enabled = supported;
           });
 
-          //Neu TJ
+          // Neu TJ
           navigator.xr.isSessionSupported('immersive-ar').then((supported) => {
             xrButtonNeu.enabled = supported;
           });
@@ -150,12 +151,13 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
           });
         }
 
-        // Neu 
         arStartedNeu = false;
       }
 
       function onRequestSession() {
         return navigator.xr.requestSession('immersive-vr').then((session) => {
+          arStartedNeu = false;
+          immersiveSession = session;
           xrButton.setSession(session);
           // Set a flag on the session so we can differentiate it from the
           // inline session.
@@ -164,16 +166,17 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         });
       }
 
-      // Neu 
+      // Neu
       function onRequestSessionNeu() {
         return navigator.xr.requestSession('immersive-ar').then((session) => {
+          arStartedNeu = true;
+          immersiveSession = session;
           xrButtonNeu.setSession(session);
           // Set a flag on the session so we can differentiate it from the inline session
           session.isImmersive = true;
-          arStartedNeu = true;
           onSessionStarted(session);
         });
-    }
+      }
 
       function onSessionStarted(session) {
         session.addEventListener('end', onSessionEnded);
@@ -217,7 +220,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
           baseLayer: glLayer
         });
 
-        //Neu TJ 
+        // Neu TJ
         if (session.isImmersive && arStartedNeu) {
           // When in 'immersive-ar' mode don't draw an opaque background because
           // we want the real world to show through.
@@ -233,7 +236,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
           if (session.isImmersive) {
             xrImmersiveRefSpace = refSpace;
 
-            // Neu 
+            // Neu
             xrImmersiveRefSpace.addEventListener('reset', (evt) => {
               if (evt.transform) {
                 // AR experiences typically should stay grounded to the real world.
@@ -249,13 +252,26 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
 
       function onEndSession(session) {
-        session.end();
+        const targetSession = session || immersiveSession;
+        if (targetSession) {
+          return targetSession.end();
+        }
       }
 
       function onSessionEnded(event) {
-        // Only reset the button when the immersive session ends.
+        // Only reset the buttons when the immersive session ends.
         if (event.session.isImmersive) {
-          xrButton.setSession(null);
+          if (event.session === immersiveSession) {
+            immersiveSession = null;
+          }
+          arStartedNeu = false;
+          skybox.visible = true;
+          if (xrButton) {
+            xrButton.setSession(null);
+          }
+          if (xrButtonNeu) {
+            xrButtonNeu.setSession(null);
+          }
         }
       }
 
