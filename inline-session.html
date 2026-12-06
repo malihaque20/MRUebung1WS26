@@ -97,7 +97,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
       // XR globals.
       let xrButton = null;
-      // Neu TJ
+      // Neu
       let xrButtonNeu = null;
       let xrImmersiveRefSpace = null;
       let xrInlineRefSpace = null;
@@ -110,7 +110,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       let scene = new Scene();
       let solarSystem = new Gltf2Node({url: 'media/gltf/space/space.gltf'});
       scene.addNode(solarSystem);
-      // Neu TJ 
+      // Neu 
       let skybox = new SkyboxNode({url: 'media/textures/milky-way-4k.png'});
       scene.addNode(skybox);
 
@@ -121,7 +121,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         });
         document.querySelector('header').appendChild(xrButton.domElement);
 
-        // Neu TJ
+        // Neu 
         xrButtonNeu = new WebXRButton({
           onRequestSession: onRequestSessionNeu,
           onEndSession: onEndSession,
@@ -150,7 +150,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
           });
         }
 
-        // Neu TJ
+        // Neu 
         arStartedNeu = false;
       }
 
@@ -164,7 +164,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         });
       }
 
-      // Neu TJ
+      // Neu 
       function onRequestSessionNeu() {
         return navigator.xr.requestSession('immersive-ar').then((session) => {
           xrButtonNeu.setSession(session);
@@ -233,7 +233,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
           if (session.isImmersive) {
             xrImmersiveRefSpace = refSpace;
 
-            // Neu TJ
+            // Neu 
             xrImmersiveRefSpace.addEventListener('reset', (evt) => {
               if (evt.transform) {
                 // AR experiences typically should stay grounded to the real world.
